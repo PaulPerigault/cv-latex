@@ -58,4 +58,4 @@ tasks:
   clean:
     desc: Supprime les fichiers auxiliaires
     cmds:
-      - rm -f out/*.aux out/*.log out/*.out out/*.toc
+      - rm -f out/*.aux out/*.log out/*.out out/*.toc out/*.fls out/*.fdb_latexmk

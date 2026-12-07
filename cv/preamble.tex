@@ -1,0 +1,42 @@
+% Préambule partagé. Chaque point d'entrée définit \cvlang (french ou english)
+% avant de l'inclure.
+\usepackage[top=0.8cm, bottom=1cm, left=1.3cm, right=1.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[\cvlang]{babel}
+\usepackage[sfdefault]{roboto}
+\usepackage[dvipsnames,svgnames,x11names]{xcolor}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{tikz}
+\usepackage{microtype}
+\DisableLigatures{encoding = *, family = *}
+
+\definecolor{accent}{RGB}{13, 148, 136}
+\definecolor{dark}{RGB}{30, 30, 30}
+\definecolor{muted}{RGB}{100, 100, 100}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=accent,
+  linkcolor=dark,
+  pdfauthor={Paul Perigault},
+  pdftitle={CV Paul Perigault}
+}
+
+\titleformat{\section}
+  {\color{accent}\normalsize\bfseries}{}{0em}{}
+  [\vspace{1pt}\color{accent}\titlerule\vspace{1pt}]
+\titlespacing{\section}{0pt}{7pt}{3pt}
+
+\setlist{nosep}
+\setlist[itemize]{leftmargin=1em,label={\textcolor{accent}{\textbullet}},itemsep=2pt,parsep=0pt}
+
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\hyphenation{Authentik Headscale}

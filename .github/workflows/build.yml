@@ -12,23 +12,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Compile LaTeX
-        uses: xu-cheng/latex-action@v3
+        uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # 4.1.0
         with:
           root_file: |
             cv-entreprise.tex
             cv-ecole.tex
             cv-en.tex
           working_directory: cv
-          args: -pdf -f -output-directory=../out -interaction=nonstopmode
+          args: -pdf -halt-on-error -output-directory=../out -interaction=nonstopmode
           extra_system_packages: "font-roboto"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: CV_Paul_Perigault
           path: out/cv-*.pdf

@@ -5,8 +5,10 @@ COPY . .
 
 RUN mkdir -p out && \
     cd cv && \
-    pdflatex -output-directory=../out -interaction=nonstopmode main.tex && \
-    pdflatex -output-directory=../out -interaction=nonstopmode main.tex
+    for name in cv-entreprise cv-ecole cv-en; do \
+      pdflatex -output-directory=../out -interaction=nonstopmode -halt-on-error "$name.tex" && \
+      pdflatex -output-directory=../out -interaction=nonstopmode -halt-on-error "$name.tex" || exit 1; \
+    done
 
 FROM scratch AS export
-COPY --from=builder /workspace/out/main.pdf /main.pdf
+COPY --from=builder /workspace/out/cv-*.pdf /

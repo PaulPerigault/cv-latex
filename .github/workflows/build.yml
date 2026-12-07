@@ -20,7 +20,10 @@ jobs:
       - name: Compile LaTeX
         uses: xu-cheng/latex-action@v3
         with:
-          root_file: main.tex
+          root_file: |
+            cv-entreprise.tex
+            cv-ecole.tex
+            cv-en.tex
           working_directory: cv
           args: -pdf -f -output-directory=../../out -interaction=nonstopmode
           extra_system_packages: "font-roboto"
@@ -28,7 +31,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: CV_Paul_Perigault
-          path: out/main.pdf
+          path: out/cv-*.pdf
           retention-days: 30
 
       - name: Commit PDF
@@ -36,6 +39,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add out/main.pdf
+          git add out/cv-*.pdf
           git diff --staged --quiet || git commit -m "ci: update compiled cv pdf"
           git push

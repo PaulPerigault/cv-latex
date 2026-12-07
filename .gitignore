@@ -19,4 +19,7 @@
 .idea/
 
 # Keep compiled PDF
-!out/main.pdf
+!out/*.pdf
+
+# Sources de contenu privées
+tmp/

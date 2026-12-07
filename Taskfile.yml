@@ -1,0 +1,61 @@
+version: '3'
+
+vars:
+  VERSIONS: cv-entreprise cv-ecole cv-en
+
+tasks:
+  default:
+    cmds:
+      - task: build
+
+  build:
+    desc: Compile les trois versions
+    deps: [entreprise, ecole, en]
+
+  entreprise:
+    desc: Compile la version entreprise
+    cmds:
+      - task: compile
+        vars: {NAME: cv-entreprise}
+
+  ecole:
+    desc: Compile la version école
+    cmds:
+      - task: compile
+        vars: {NAME: cv-ecole}
+
+  en:
+    desc: Compile la version anglaise
+    cmds:
+      - task: compile
+        vars: {NAME: cv-en}
+
+  compile:
+    internal: true
+    requires:
+      vars: [NAME]
+    cmds:
+      - mkdir -p out
+      - cmd: pdflatex -output-directory=../out -interaction=nonstopmode -halt-on-error {{.NAME}}.tex
+        dir: cv
+      - cmd: pdflatex -output-directory=../out -interaction=nonstopmode -halt-on-error {{.NAME}}.tex
+        dir: cv
+
+  check:
+    desc: Vérifie une page par PDF et aucun overfull hbox (après task build)
+    cmds:
+      - for: {var: VERSIONS}
+        cmd: |
+          ! grep -q Overfull out/{{.ITEM}}.log || { echo "overfull hbox dans {{.ITEM}}"; exit 1; }
+          test "$(pdftotext out/{{.ITEM}}.pdf - | tr -cd '\f' | wc -c)" -eq 1 || { echo "{{.ITEM}} ne tient pas sur une page"; exit 1; }
+          echo "{{.ITEM}} : ok"
+
+  docker:
+    desc: Compile dans Docker, sans LaTeX local
+    cmds:
+      - docker build --output out --target export .
+
+  clean:
+    desc: Supprime les fichiers auxiliaires
+    cmds:
+      - rm -f out/*.aux out/*.log out/*.out out/*.toc

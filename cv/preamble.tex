@@ -1,16 +1,15 @@
 % Préambule partagé. Chaque point d'entrée définit \cvlang (french ou english)
-% avant de l'inclure.
+% et \cvpdftitle avant de l'inclure.
 \usepackage[top=0.8cm, bottom=1cm, left=1.3cm, right=1.3cm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage[\cvlang]{babel}
 \usepackage[sfdefault]{roboto}
-\usepackage[dvipsnames,svgnames,x11names]{xcolor}
+\usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{titlesec}
-\usepackage{parskip}
+\usepackage[skip=2pt]{parskip}
 \usepackage{tikz}
 \usepackage{microtype}
 \DisableLigatures{encoding = *, family = *}
@@ -24,7 +23,7 @@
   urlcolor=accent,
   linkcolor=dark,
   pdfauthor={Paul Perigault},
-  pdftitle={CV Paul Perigault}
+  pdftitle={\cvpdftitle}
 }
 
 \titleformat{\section}
@@ -36,7 +35,26 @@
 \setlist[itemize]{leftmargin=1em,label={\textcolor{accent}{\textbullet}},itemsep=2pt,parsep=0pt}
 
 
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{2pt}
 \setlength{\emergencystretch}{2em}
 \hyphenation{Authentik Headscale}
+
+% En-tête : #1 titre, #2 ligne de situation.
+\newcommand{\cvheader}[2]{%
+\begin{minipage}[c]{0.76\textwidth}
+  {\Huge\bfseries\color{dark} Paul Perigault}\\[0.2cm]
+  {\large\color{muted} #1}\\[0.1cm]
+  {\color{muted} #2}\\[0.25cm]
+  \input{sections/contacts}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.2\textwidth}
+  \raggedleft
+  \begin{tikzpicture}
+    \clip (0,0) circle (1.25cm);
+    \node at (0,0) {\includegraphics[width=2.5cm]{../assets/Photo}};
+  \end{tikzpicture}
+\end{minipage}
+\par\vspace{0.3cm}
+}
+
+\input{sections/shared}

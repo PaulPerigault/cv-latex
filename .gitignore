@@ -23,3 +23,7 @@ out/
 
 # Sources de contenu privées
 tmp/
+
+# Fichiers de travail et configuration locale
+.work/
+.claude/

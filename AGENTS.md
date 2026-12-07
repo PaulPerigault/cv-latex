@@ -19,16 +19,17 @@ cv/preamble.tex          paquets, couleurs, styles (partagé)
 cv/cv-entreprise.tex     point d'entrée, version entreprise
 cv/cv-ecole.tex          point d'entrée, version école
 cv/cv-en.tex             point d'entrée, version anglaise
-cv/sections/contacts.tex coordonnées et photo (partagé, sans langue)
+cv/sections/contacts.tex coordonnées (partagé, sans langue)
 cv/sections/fr/*.tex     une section par fichier, français
 cv/sections/en/*.tex     une section par fichier, anglais
+cv/sections/shared.tex   liens et listes identiques en français et en anglais
 assets/                  photo
+dev/                     outil Go : préparation, nettoyage et contrôle des PDF
 out/                     PDF générés, hors Git
 Taskfile.yml             commandes
-tmp/                     sources de contenu, exclu de Git
 ```
 
-Les versions ne diffèrent que par la sélection et l'ordre des briques. Pour changer un fait, on modifie une seule brique. `sections/fr/profile-ecole.tex` est la seule brique propre à la version école. Chaque brique française a son équivalent anglais de même nom.
+Les versions ne diffèrent que par la sélection et l'ordre des briques. Pour changer un fait, on modifie une seule brique. `sections/fr/profile-ecole.tex` est la seule brique propre à la version école. Chaque autre brique française a son équivalent anglais de même nom.
 
 ## Commandes
 
@@ -37,18 +38,22 @@ Compilation avec `pdflatex` (deux passes), pilotée par Task :
 ```
 task build         les trois versions
 task entreprise    une version (aussi : task ecole, task en)
-task check         une page par PDF, aucun overfull hbox
+task check         contrôle les PDF de out/
+task test          analyse et teste l'outil Go
+task verify        test, compilation dans Docker, contrôle
 task docker        compilation dans Docker, sans LaTeX local
 task clean         supprime les fichiers auxiliaires
 ```
 
-Pas de script PowerShell. Une commande de plus va dans `Taskfile.yml` (ou en Go si un outil est nécessaire).
+`task check` exige pour chaque version : une page, un journal sans Overfull, aucun texte sous 10 pt, aucun tiret cadratin, aucun « DevSecOps », aucun « Ingénieur » dans le titre d'en-tête.
+
+Pas de script PowerShell. Une commande de plus va dans `Taskfile.yml` (ou en Go dans `dev/` si un outil est nécessaire), sans shell POSIX ni dépendance externe.
 
 ## Règles de contenu
 
-- Le contenu vient de `tmp/CV-MATIERE.md`. Les preuves sont dans `tmp/BANQUE-DE-FAITS.md`. Rien n'est inventé.
+- Le contenu vient de la matière et de la banque de faits de Paul, des fichiers privés tenus hors Git. Rien n'est inventé.
 - Ce qui est marqué `[à confirmer]` ne sort jamais dans le CV.
-- Les interdits sont dans `tmp/BANQUE-DE-FAITS.md`, section 8. Ne pas les recopier ici ni dans un fichier suivi.
+- Les interdits sont listés dans la banque de faits. Ne pas les recopier ici ni dans un fichier suivi.
 - Aucun chiffre sans source de Paul.
 - Intitulé exact : « Apprenti DevOps ». Jamais « Ingénieur » avant le diplôme. Jamais DevSecOps.
 - Séparer entreprise, école et projets personnels, dans les sections et dans les intitulés. Un projet d'école ou personnel ne passe jamais pour du travail en entreprise.
@@ -63,4 +68,4 @@ Pas de script PowerShell. Une commande de plus va dans `Taskfile.yml` (ou en Go 
 - Aucune signature d'outil dans les commits ni dans les PR : pas de `Co-Authored-By`, pas de « Generated with ».
 - Les PDF de `out/` ne sont jamais commités : `out/` est dans `.gitignore`. Ils sont produits par `task build` en local et par la CI (artefact du workflow, puis release `latest` à chaque push sur `main`). Ce qui entre sur `main` est donc publié.
 - Les actions sont épinglées par SHA complet, version en commentaire.
-- `tmp/` n'est jamais commité, copié ni cité dans un fichier suivi.
+- La matière et la banque de faits ne sont jamais commitées, copiées ni citées par leur chemin dans un fichier suivi.

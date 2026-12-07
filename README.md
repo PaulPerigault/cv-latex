@@ -13,27 +13,44 @@ CV de Paul Perigault en LaTeX, en trois versions qui partagent un seul jeu de co
 ```
 cv/preamble.tex          paquets, couleurs, styles (partagé)
 cv/cv-*.tex              un point d'entrée par version
-cv/sections/contacts.tex coordonnées et photo (partagé)
+cv/sections/contacts.tex coordonnées (partagé)
+cv/sections/shared.tex   liens et listes identiques en français et en anglais
 cv/sections/fr/*.tex     une section par fichier, français
 cv/sections/en/*.tex     une section par fichier, anglais
 assets/                  photo
+dev/                     outil Go : préparation, nettoyage et contrôle des PDF
 out/                     PDF générés, hors Git
 Taskfile.yml             commandes
 ```
 
 Les versions ne diffèrent que par la sélection et l'ordre des sections. Pour changer un fait, on modifie un seul fichier par langue.
 
-## Commandes
+## Prérequis
 
-Il faut [Task](https://taskfile.dev). `task build` demande aussi `pdflatex`, et `task check` demande `pdftotext`. Sans LaTeX local, `task docker` compile dans Docker.
+| Outil | Nécessaire pour |
+|-------|-----------------|
+| [Task](https://taskfile.dev) | toutes les commandes |
+| [Go](https://go.dev) 1.26 ou plus récent | `test`, `check`, `clean`, `build` |
+| [Docker](https://docs.docker.com/get-docker/) | `docker`, `verify` |
+| `pdflatex` (TeX Live complet) | `build`, `entreprise`, `ecole`, `en` |
+
+Les commandes fonctionnent sous Windows, Linux et macOS.
+
+## Commandes
 
 ```
 task build         les trois versions
 task entreprise    une version (aussi : task ecole, task en)
-task check         une page par PDF, aucun overfull hbox (après task build)
+task check         contrôle les PDF de out/ (après une compilation)
+task test          analyse et teste l'outil Go
+task verify        test, compilation dans Docker, contrôle
 task docker        compilation dans Docker
 task clean         supprime les fichiers auxiliaires
 ```
+
+`task check` échoue si une version dépasse une page, si son journal est absent ou signale un Overfull, si un texte est imprimé sous 10 pt, ou si le PDF contient un tiret cadratin, « DevSecOps », ou « Ingénieur » dans le titre d'en-tête.
+
+La référence est l'image TeX Live du `Dockerfile`, épinglée par tag et par digest : `pdflatex`, deux passes, police Roboto de TeX Live. La CI compile avec ce même `Dockerfile`. `task build` utilise le TeX Live local, dont le rendu peut différer.
 
 Les PDF sortent dans `out/`.
 
@@ -47,6 +64,6 @@ Les PDF sortent dans `out/`.
 
 ## PDF produits par la CI, jamais commités
 
-`out/` reste hors Git. Le workflow `Build CV` compile les trois versions à chaque pull request vers `main` et à chaque push sur `main`, puis les place dans l'artefact `CV_Paul_Perigault`, conservé 30 jours.
+`out/` reste hors Git. Le workflow `Build CV` teste l'outil Go sous Linux, Windows et macOS, compile les trois versions et les contrôle à chaque pull request vers `main` et à chaque push sur `main`, puis les place dans l'artefact `CV_Paul_Perigault`, conservé 30 jours.
 
-À chaque push sur `main`, il met aussi à jour la release `latest` : le tag `latest` est déplacé sur le commit courant et les trois PDF sont remplacés. Le corps de la release contient la date et le SHA de ce commit.
+À chaque push sur `main`, si les tests et le contrôle passent, il met aussi à jour la release `latest` : le tag `latest` est déplacé sur le commit courant et les trois PDF sont remplacés. Le corps de la release contient la date et le SHA de ce commit.

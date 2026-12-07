@@ -37,12 +37,16 @@ task clean         supprime les fichiers auxiliaires
 
 Les PDF sortent dans `out/`.
 
-## PDF produits par la CI
+## Télécharger les CV
 
-Les PDF ne sont jamais commités. Le workflow `Build CV` compile les trois versions à chaque pull request vers `main` et à chaque push sur `main`, puis les publie dans l'artefact `CV_Paul_Perigault`, conservé 30 jours.
+| Version    | URL stable |
+|------------|------------|
+| Entreprise | https://github.com/PaulPerigault/cv-latex/releases/download/latest/cv-entreprise.pdf |
+| École      | https://github.com/PaulPerigault/cv-latex/releases/download/latest/cv-ecole.pdf |
+| Anglais    | https://github.com/PaulPerigault/cv-latex/releases/download/latest/cv-en.pdf |
 
-Pour les télécharger : onglet Actions, dernière exécution de `Build CV` sur `main`, section Artifacts. Ou en ligne de commande, avec l'identifiant de l'exécution :
+## PDF produits par la CI, jamais commités
 
-```
-gh run download <run-id> --name CV_Paul_Perigault
-```
+`out/` reste hors Git. Le workflow `Build CV` compile les trois versions à chaque pull request vers `main` et à chaque push sur `main`, puis les place dans l'artefact `CV_Paul_Perigault`, conservé 30 jours.
+
+À chaque push sur `main`, il met aussi à jour la release `latest` : le tag `latest` est déplacé sur le commit courant et les trois PDF sont remplacés. Le corps de la release contient la date et le SHA de ce commit.

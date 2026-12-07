@@ -18,8 +18,8 @@
 # IDE
 .idea/
 
-# Keep compiled PDF
-!out/*.pdf
+# PDF générés (task build, CI)
+out/
 
 # Sources de contenu privées
 tmp/

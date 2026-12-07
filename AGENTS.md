@@ -23,7 +23,7 @@ cv/sections/contacts.tex coordonnées et photo (partagé, sans langue)
 cv/sections/fr/*.tex     une section par fichier, français
 cv/sections/en/*.tex     une section par fichier, anglais
 assets/                  photo
-out/                     PDF générés (voir Git)
+out/                     PDF générés, hors Git
 Taskfile.yml             commandes
 tmp/                     sources de contenu, exclu de Git
 ```
@@ -61,5 +61,5 @@ Pas de script PowerShell. Une commande de plus va dans `Taskfile.yml` (ou en Go 
 - Commits en Conventional Commits : `<type>: <sujet>`, sujet en minuscules, 72 caractères au plus.
 - Branche : `<type>/<n>-<slug>`.
 - Aucune signature d'outil dans les commits ni dans les PR : pas de `Co-Authored-By`, pas de « Generated with ».
-- Les PDF de `out/` sont suivis dans Git et produits par la CI sur `main` (commit `ci: update compiled cv pdf`). Ne pas les committer à la main.
+- Les PDF de `out/` ne sont jamais commités : `out/` est dans `.gitignore`. Ils sont produits par `task build` en local et par la CI (artefact du workflow).
 - `tmp/` n'est jamais commité, copié ni cité dans un fichier suivi.

@@ -5,7 +5,6 @@
 \usepackage[utf8]{inputenc}
 \usepackage[\cvlang]{babel}
 \usepackage[sfdefault]{roboto}
-\usepackage{fontawesome5}
 \usepackage[dvipsnames,svgnames,x11names]{xcolor}
 \usepackage{enumitem}
 \usepackage{graphicx}
@@ -14,6 +13,7 @@
 \usepackage{parskip}
 \usepackage{tikz}
 \usepackage{microtype}
+\DisableLigatures{encoding = *, family = *}
 
 \definecolor{accent}{RGB}{13, 148, 136}
 \definecolor{dark}{RGB}{30, 30, 30}
@@ -33,16 +33,8 @@
 \titlespacing{\section}{0pt}{7pt}{3pt}
 
 \setlist{nosep}
-\setlist[itemize]{leftmargin=1em,label={\footnotesize\textcolor{accent}{>}},itemsep=2pt,parsep=0pt}
+\setlist[itemize]{leftmargin=1em,label={\textcolor{accent}{\textbullet}},itemsep=2pt,parsep=0pt}
 
-\newcommand{\icon}[1]{\textcolor{accent}{#1}\hspace{0.25em}}
-
-% Lignes « famille : contenu » alignées (compétences, langues).
-\newenvironment{rows}
-  {\begingroup\setlength{\tabcolsep}{0pt}\begin{tabular}{@{}p{4.2cm}@{}p{14.1cm}@{}}}
-  {\end{tabular}\endgroup}
-
-\pdfstringdefDisableCommands{\def\icon#1{}}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{2pt}

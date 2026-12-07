@@ -1,8 +1,5 @@
 version: '3'
 
-vars:
-  VERSIONS: cv-entreprise cv-ecole cv-en
-
 tasks:
   default:
     cmds:
@@ -35,20 +32,29 @@ tasks:
     requires:
       vars: [NAME]
     cmds:
-      - mkdir -p out
+      - go -C dev run . prepare ..
       - cmd: pdflatex -output-directory=../out -interaction=nonstopmode -halt-on-error {{.NAME}}.tex
         dir: cv
       - cmd: pdflatex -output-directory=../out -interaction=nonstopmode -halt-on-error {{.NAME}}.tex
         dir: cv
 
-  check:
-    desc: Vérifie une page par PDF et aucun overfull hbox (après task build)
+  test:
+    desc: Analyse et teste l'outil Go
     cmds:
-      - for: {var: VERSIONS}
-        cmd: |
-          ! grep -q Overfull out/{{.ITEM}}.log || { echo "overfull hbox dans {{.ITEM}}"; exit 1; }
-          test "$(pdftotext out/{{.ITEM}}.pdf - | tr -cd '\f' | wc -c)" -eq 1 || { echo "{{.ITEM}} ne tient pas sur une page"; exit 1; }
-          echo "{{.ITEM}} : ok"
+      - go -C dev vet ./...
+      - go -C dev test ./...
+
+  check:
+    desc: Contrôle les PDF et les journaux de out/
+    cmds:
+      - go -C dev run . check ..
+
+  verify:
+    desc: Teste l'outil, compile dans Docker et contrôle les PDF
+    cmds:
+      - task: test
+      - task: docker
+      - task: check
 
   docker:
     desc: Compile dans Docker, sans LaTeX local
@@ -58,4 +64,4 @@ tasks:
   clean:
     desc: Supprime les fichiers auxiliaires
     cmds:
-      - rm -f out/*.aux out/*.log out/*.out out/*.toc out/*.fls out/*.fdb_latexmk
+      - go -C dev run . clean ..

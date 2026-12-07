@@ -12,25 +12,87 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Compile LaTeX
-        uses: xu-cheng/latex-action@v3
+        uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # 4.1.0
         with:
           root_file: |
             cv-entreprise.tex
             cv-ecole.tex
             cv-en.tex
           working_directory: cv
-          args: -pdf -f -output-directory=../out -interaction=nonstopmode
+          args: -pdf -halt-on-error -output-directory=../out -interaction=nonstopmode
           extra_system_packages: "font-roboto"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: CV_Paul_Perigault
           path: out/cv-*.pdf
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: release-latest
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: CV_Paul_Perigault
+          path: dist
+
+      - name: Mettre à jour la release latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          assets=(cv-entreprise.pdf cv-ecole.pdf cv-en.pdf)
+          for name in "${assets[@]}"; do
+            test -s "dist/$name"
+          done
+
+          # Une exécution relancée sur un ancien commit ne fait pas reculer la release.
+          head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "main a avancé : release laissée à l'exécution la plus récente."
+            exit 0
+          fi
+
+          date=$(gh api "repos/$GH_REPO/commits/$GITHUB_SHA" --jq .commit.committer.date)
+          notes=$(printf 'Date : %s\nCommit : %s' "$date" "$GITHUB_SHA")
+
+          if gh api "repos/$GH_REPO/git/ref/tags/latest" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/latest" \
+              -f sha="$GITHUB_SHA" -F force=true >/dev/null
+          else
+            gh api "repos/$GH_REPO/git/refs" \
+              -f ref=refs/tags/latest -f sha="$GITHUB_SHA" >/dev/null
+          fi
+
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title latest --notes "$notes" --draft=false --latest
+          else
+            gh release create latest --verify-tag --title latest --notes "$notes" --latest
+          fi
+
+          gh release upload latest "${assets[@]/#/dist/}" --clobber
+
+          # La release ne porte que les trois noms attendus.
+          gh release view latest --json assets --jq '.assets[].name' | while read -r name; do
+            case " ${assets[*]} " in
+              *" $name "*) ;;
+              *) gh release delete-asset latest "$name" --yes ;;
+            esac
+          done

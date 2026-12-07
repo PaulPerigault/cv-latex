@@ -61,5 +61,6 @@ Pas de script PowerShell. Une commande de plus va dans `Taskfile.yml` (ou en Go 
 - Commits en Conventional Commits : `<type>: <sujet>`, sujet en minuscules, 72 caractères au plus.
 - Branche : `<type>/<n>-<slug>`.
 - Aucune signature d'outil dans les commits ni dans les PR : pas de `Co-Authored-By`, pas de « Generated with ».
-- Les PDF de `out/` ne sont jamais commités : `out/` est dans `.gitignore`. Ils sont produits par `task build` en local et par la CI (artefact du workflow).
+- Les PDF de `out/` ne sont jamais commités : `out/` est dans `.gitignore`. Ils sont produits par `task build` en local et par la CI (artefact du workflow, puis release `latest` à chaque push sur `main`). Ce qui entre sur `main` est donc publié.
+- Les actions sont épinglées par SHA complet, version en commentaire.
 - `tmp/` n'est jamais commité, copié ni cité dans un fichier suivi.
